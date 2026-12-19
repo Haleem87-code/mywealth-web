@@ -1,0 +1,25 @@
+:root { --navy:#18283F; --teal:#087E78; --bg:#F5F7FA; --ink:#1b2430; }
+* { box-sizing: border-box; }
+html, body { margin:0; padding:0; background:var(--bg); color:var(--ink);
+  font-family:"Segoe UI", -apple-system, system-ui, Roboto, Arial, sans-serif; font-size:16px; }
+.boot { padding:2rem; text-align:center; color:var(--navy); }
+header.app { background:var(--navy); color:#fff; padding:calc(env(safe-area-inset-top) + .8rem) 1rem .8rem; }
+header.app h1 { margin:0; font-size:1.25rem; }
+header.app small { opacity:.8; }
+main { max-width:720px; margin:0 auto; padding:1rem; }
+footer.app { text-align:center; font-size:.8rem; color:#5b6776; padding:1rem 1rem calc(env(safe-area-inset-bottom) + 1rem); }
+.btn { display:block; width:100%; margin:.5rem 0; padding:.95rem 1rem; border:0; border-radius:10px;
+  background:var(--teal); color:#fff; font-size:1.05rem; font-weight:600; font-family:inherit; }
+.btn:disabled { opacity:.45; }
+.btn.secondary { background:#fff; color:var(--teal); border:2px solid var(--teal); }
+.btn.danger { background:#fff; color:#a33; border:2px solid #a33; }
+.card { background:#fff; border-radius:10px; padding:.8rem 1rem; margin:.8rem 0; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+.card h2 { margin:.1rem 0 .5rem; font-size:1rem; color:var(--navy); }
+.warn { background:#fff3cd; border-left:4px solid #e0a800; }
+.err { background:#fde8e8; border-left:4px solid #c0392b; }
+input.pin { width:100%; padding:.8rem; font-size:1.2rem; letter-spacing:.3em; text-align:center; border:2px solid #c9d1db; border-radius:10px; }
+pre.report { white-space:pre-wrap; word-break:break-word; font-size:.8rem; background:#fff; padding:.7rem; border-radius:10px; user-select:text; -webkit-user-select:text; }
+.kv { display:flex; justify-content:space-between; gap:1rem; border-bottom:1px solid #eef1f5; padding:.2rem 0; font-size:.92rem; }
+.kv span:last-child { text-align:end; font-variant-numeric:tabular-nums; }
+#blazor-error-ui { display:none; position:fixed; bottom:0; left:0; right:0; background:#fde8e8; padding:.6rem 1rem; z-index:1000; }
+#blazor-error-ui .dismiss { float:right; cursor:pointer; }
