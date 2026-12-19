@@ -273,7 +273,8 @@ export async function vaultInfo() {
     const vault = await metaGet('vault');
     const batchCount = vault ? await withStores(['batches'], 'readonly', s => req(s.batches.count())) : 0;
     const last = vault ? await metaGet('lastSync') : null;
-    return JSON.stringify({ exists: !!vault, batchCount, lastSyncUtc: last || null });
+    const hasDb = vault ? !!(await metaGet('db')) : false;
+    return JSON.stringify({ exists: !!vault, batchCount, lastSyncUtc: last || null, hasDb });
 }
 
 export async function vaultCreate(pin) {
@@ -289,6 +290,7 @@ export async function vaultCreate(pin) {
         s.meta.put(wrapped, 'vault');
         s.meta.put({ failures: 0, lockedUntil: 0 }, 'attempts');
         s.meta.delete('lastSync');
+        s.meta.delete('db'); s.meta.delete('dbPrev');
     });
     const key = await importDataKey(raw);
     if (g !== gen) fail('locked');
@@ -386,6 +388,85 @@ export async function vaultWipe() {
         } catch { end(false); }
     });
     if (!cleared && !deleted) fail('storage');
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Writing to the cloud: same envelope as DeltaModel.Seal (PBKDF2-SHA256, AES-256-GCM, AAD "MyWealth-Delta-1").
+// ---------------------------------------------------------------------------------------------------------------------
+function toB64(u) { let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+
+export async function encryptEnvelope(clearText, secret) {
+    const pass = enc.encode(secret);
+    try {
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const nonce = crypto.getRandomValues(new Uint8Array(12));
+        const key = await pbkdf2Key(pass, salt, ['encrypt']);
+        const cipher = new Uint8Array(await subtle().encrypt({ name: 'AES-GCM', iv: nonce, additionalData: AAD_CLOUD, tagLength: 128 }, key, enc.encode(clearText)));
+        return JSON.stringify({ Version: 1, Salt: toB64(salt), Nonce: toB64(nonce), Cipher: toB64(cipher) });
+    } finally { pass.fill(0); }
+}
+
+// The 32 bytes DeltaModel.VerifyPassword keeps to notice a different passphrase.
+export async function deriveVerifier(secret, saltB64) {
+    const pass = enc.encode(secret);
+    try {
+        const base = await subtle().importKey('raw', pass, 'PBKDF2', false, ['deriveBits']);
+        const bits = await subtle().deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(saltB64), iterations: ITER }, base, 256);
+        return toB64(new Uint8Array(bits));
+    } finally { pass.fill(0); }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The app database: encrypted with the data key; the previous copy is kept. Both are written in ONE transaction.
+// ---------------------------------------------------------------------------------------------------------------------
+const AAD_DB = enc.encode('MyWealth-Web-Db-1');
+
+export async function vaultPutDb(bytes) {
+    if (!dataKey) fail('locked');
+    const g = gen, key = dataKey;
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const cipher = new Uint8Array(await subtle().encrypt({ name: 'AES-GCM', iv, additionalData: AAD_DB, tagLength: 128 }, key, bytes));
+    if (g !== gen || dataKey !== key) fail('locked');
+    let written = false;
+    await withStores(['meta'], 'readwrite', s => {
+        const chk = s.meta.get('vault');
+        chk.onsuccess = () => {
+            if (!chk.result) { s.meta.transaction.abort(); return; }
+            const cur = s.meta.get('db');
+            cur.onsuccess = () => {
+                if (cur.result) s.meta.put(cur.result, 'dbPrev');
+                s.meta.put({ iv, cipher }, 'db');
+                written = true;
+            };
+        };
+    });
+    if (!written) fail('storage');
+}
+
+export async function vaultGetDb(previous) {
+    if (!dataKey) fail('locked');
+    const r = await metaGet(previous ? 'dbPrev' : 'db');
+    if (!r) return null;
+    try { return new Uint8Array(await subtle().decrypt({ name: 'AES-GCM', iv: r.iv, additionalData: AAD_DB, tagLength: 128 }, dataKey, r.cipher)); }
+    catch { fail('damaged'); }
+}
+
+export async function vaultDeleteDb() {
+    await withStores(['meta', 'batches'], 'readwrite', s => { s.meta.delete('db'); s.meta.delete('dbPrev'); s.meta.delete('lastSync'); s.batches.clear(); });
+}
+
+// One writer: a second tab of this app must not overwrite what the first one saved. Held until the page closes.
+let tabLock = null;
+export function acquireTabLock() {
+    if (tabLock !== null) return Promise.resolve(tabLock);
+    if (!navigator.locks) return Promise.resolve(true);
+    return new Promise(res => {
+        navigator.locks.request('mywealth-web-writer', { ifAvailable: true }, l => {
+            if (!l) { res(false); return; }
+            tabLock = true; res(true);
+            return new Promise(() => { });
+        }).catch(() => res(false));
+    });
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

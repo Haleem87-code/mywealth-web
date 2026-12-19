@@ -171,3 +171,9 @@ input[type=checkbox] { width: 22px; height: 22px; min-height: 0; }
 #blazor-error-ui .dismiss { cursor: pointer; position: absolute; inset-inline-end: .75rem; top: .5rem; }
 @media (max-width: 360px) { .minis > div { flex-basis: 100%; } .hero-amount { font-size: 1.7rem; } .grid2 { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
+
+.quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-bottom: .8rem; }
+.quick .btn { margin: 0; padding-inline: .4rem; }
+.note.pending { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.overlay.top-layer { z-index: 60; }
+.sheet { max-height: 90vh; overflow-y: auto; }
