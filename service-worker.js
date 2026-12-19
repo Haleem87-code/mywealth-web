@@ -1,9 +1,11 @@
-/* Manifest version: hiBFO25l */
-// Offline shell for the spike. Only same-origin GET requests are ever answered from cache;
+/* Manifest version: w4MIUqLV */
+// Offline shell for the MyWealth web viewer. Only same-origin GET requests are ever answered from cache;
 // anything cross-origin (googleapis.com, accounts.google.com) is left to the network untouched.
 self.importScripts('./service-worker-assets.js');
 self.addEventListener('install', event => event.waitUntil(onInstall(event)));
 self.addEventListener('activate', event => event.waitUntil(onActivate(event)));
+// The page asks for activation only after the user taps "Update and restart" (the new version waits until then).
+self.addEventListener('message', event => { if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting(); });
 self.addEventListener('fetch', event => {
     if (new URL(event.request.url).origin !== self.location.origin) return; // never touch Google traffic
     event.respondWith(onFetch(event));
@@ -32,6 +34,7 @@ async function onActivate(event) {
     await Promise.all(cacheKeys
         .filter(key => key.startsWith(cacheNamePrefix) && key !== cacheName)
         .map(key => caches.delete(key)));
+    await self.clients.claim();
 }
 
 async function onFetch(event) {
