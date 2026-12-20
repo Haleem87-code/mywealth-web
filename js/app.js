@@ -308,7 +308,7 @@ export async function vaultUnlock(pin) {
     return JSON.stringify({ pinMs: Math.round(performance.now() - t0), decryptMs: 0 });
 }
 
-export function vaultLock() { gen++; dataKey = null; }
+export function vaultLock() { gen++; dataKey = null; dropReports(); }
 
 export async function vaultChangePin(oldPin, newPin) {
     if (!/^\d{6}$/.test(newPin)) fail('badpin');
@@ -452,17 +452,30 @@ export async function vaultGetDb(previous) {
 }
 
 // Hands a generated report to the user: the share sheet where it exists (iPhone: "Save to Files"), else a download.
+let pendingShare = null;
 export async function shareFile(name, mime, bytes) {
-    const file = new File([bytes], name, { type: mime });
+    pendingShare = new File([bytes], name, { type: mime });
+    return await sharePending();
+}
+export async function sharePending() {
+    const file = pendingShare;
+    if (!file) return true;
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ files: [file] }); return; }
-        catch (e) { if (e && e.name === 'AbortError') return; }
+        try { await navigator.share({ files: [file] }); pendingShare = null; return true; }
+        catch (e) {
+            if (e && e.name === 'AbortError') { pendingShare = null; return true; }
+            if (e && e.name === 'NotAllowedError') return false;      // building the file outlived the tap: ask for another one
+        }
     }
+    pendingShare = null;
     const url = URL.createObjectURL(file);
-    const a = document.createElement('a'); a.href = url; a.download = name;
+    const a = document.createElement('a'); a.href = url; a.download = file.name;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
+    return true;
 }
+// A lock must not leave a report behind in the page or in memory.
+function dropReports() { pendingShare = null; document.getElementById('print-area')?.remove(); }
 
 // Prints only the report (iPhone: "Print" then pinch out to save a PDF). Built with textContent: data is never parsed as HTML.
 export function printTable(title, head, rows) {
@@ -513,6 +526,7 @@ export function startLifecycle(ref, idleMs, hiddenMs) {
         if (st.fired) return;
         st.fired = true;
         dataKey = null;                       // the key goes first, even if .NET cannot be reached
+        dropReports();
         gen++;
         stopLifecycle();
         // Keep the privacy cover (boot.js) until the lock screen has been rendered; boot.js also releases it by itself after a short fallback.
