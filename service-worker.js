@@ -1,4 +1,4 @@
-/* Manifest version: 9659V9HF */
+/* Manifest version: x9D59y94 */
 // Offline shell for the MyWealth web viewer. Only same-origin GET requests are ever answered from cache;
 // anything cross-origin (googleapis.com, accounts.google.com) is left to the network untouched.
 self.importScripts('./service-worker-assets.js');

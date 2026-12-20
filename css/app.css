@@ -177,3 +177,18 @@ input[type=checkbox] { width: 22px; height: 22px; min-height: 0; }
 .note.pending { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
 .overlay.top-layer { z-index: 60; }
 .sheet { max-height: 90vh; overflow-y: auto; }
+
+.bar-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .8rem; }
+.bar-actions .btn { flex: 1 0 40%; margin: 0; }
+.form-sheet h3 { margin: .9rem 0 .2rem; font-size: .95rem; }
+.form-sheet .act { display: flex; flex-direction: column; align-items: center; width: 100%; margin-top: .5rem; }
+.form-sheet .act small { opacity: .75; font-weight: 400; }
+.form-sheet textarea { width: 100%; font: inherit; font-size: 16px; padding: .6rem; border: 1px solid #dfe4ee; border-radius: 12px; background: transparent; color: inherit; }
+.debt-act { margin-top: .5rem; width: 100%; }
+#print-area { display: none; }
+@media print {
+    body > *:not(#print-area) { display: none !important; }
+    #print-area { display: block; color: #000; background: #fff; }
+    #print-area table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+    #print-area th, #print-area td { border: 1px solid #999; padding: 3px 5px; text-align: start; }
+}

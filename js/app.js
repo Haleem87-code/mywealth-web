@@ -451,6 +451,35 @@ export async function vaultGetDb(previous) {
     catch { fail('damaged'); }
 }
 
+// Hands a generated report to the user: the share sheet where it exists (iPhone: "Save to Files"), else a download.
+export async function shareFile(name, mime, bytes) {
+    const file = new File([bytes], name, { type: mime });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file] }); return; }
+        catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    const url = URL.createObjectURL(file);
+    const a = document.createElement('a'); a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+// Prints only the report (iPhone: "Print" then pinch out to save a PDF). Built with textContent: data is never parsed as HTML.
+export function printTable(title, head, rows) {
+    document.getElementById('print-area')?.remove();
+    const area = document.createElement('div'); area.id = 'print-area';
+    const h = document.createElement('h1'); h.textContent = title; area.appendChild(h);
+    const table = document.createElement('table');
+    for (const [i, cells] of [head, ...rows].entries()) {
+        const tr = table.insertRow();
+        for (const c of cells) { const td = document.createElement(i ? 'td' : 'th'); td.textContent = c; td.dir = 'auto'; tr.appendChild(td); }
+    }
+    area.appendChild(table); document.body.appendChild(area);
+    const done = () => { area.remove(); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    window.print();
+}
+
 export async function vaultDeleteDb() {
     await withStores(['meta', 'batches'], 'readwrite', s => { s.meta.delete('db'); s.meta.delete('dbPrev'); s.meta.delete('lastSync'); s.batches.clear(); });
 }
