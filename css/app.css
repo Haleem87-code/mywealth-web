@@ -77,7 +77,7 @@ html.mw-cover #app { visibility: hidden; }
 .update-bar { background: var(--teal); color: #fff; display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .5rem calc(var(--sar) + .9rem) .5rem calc(var(--sal) + .9rem); }
 main { flex: 1; width: 100%; max-width: 44rem; margin: 0 auto; padding: .9rem calc(var(--sar) + .9rem) calc(var(--tabh) + var(--sab) + 1.2rem) calc(var(--sal) + .9rem); }
 .page-title { font-size: 1.35rem; }
-.tabs { position: fixed; bottom: 0; inset-inline: 0; z-index: 20; display: grid; grid-template-columns: repeat(5, 1fr); background: var(--card); border-top: 1px solid var(--line);
+.tabs { position: fixed; bottom: 0; inset-inline: 0; z-index: 20; display: grid; grid-template-columns: repeat(6, 1fr); background: var(--card); border-top: 1px solid var(--line);
     padding: 0 var(--sar) var(--sab) var(--sal); }
 .tab { min-height: var(--tabh); border: 0; background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: .7rem; font-weight: 600; padding: .2rem 0; }
 .tab.on { color: var(--teal2); }
@@ -192,3 +192,17 @@ input[type=checkbox] { width: 22px; height: 22px; min-height: 0; }
     #print-area table { width: 100%; border-collapse: collapse; font-size: 9pt; }
     #print-area th, #print-area td { border: 1px solid #999; padding: 3px 5px; text-align: start; }
 }
+
+.period-nav { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin: .4rem 0 .6rem; }
+.period-label { flex: 1; text-align: center; font-size: 1.05rem; }
+.period-nav .icon-btn { font-size: 1.6rem; width: 44px; height: 44px; }
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: .2rem 0 .6rem; }
+.chips .chip { border: 1px solid var(--line); padding: .35rem .8rem; background: transparent; color: inherit; cursor: pointer; }
+.chips .chip-on { background: var(--teal2); color: #fff; border-color: var(--teal2); }
+.move { padding: .35rem 0; border-bottom: 1px solid var(--line); }
+.table-scroll { overflow-x: auto; }
+.mini-table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+.mini-table th, .mini-table td { padding: .4rem .3rem; text-align: end; white-space: nowrap; }
+.mini-table th:first-child, .mini-table td:first-child { text-align: start; }
+.mini-table tbody tr { border-top: 1px solid var(--line); cursor: pointer; }
+.mini-table tr.on { font-weight: 700; background: rgba(8, 126, 120, .08); }

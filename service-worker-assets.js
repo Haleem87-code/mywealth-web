@@ -1,5 +1,5 @@
 self.assetsManifest = {
-  "version": "uMH65lQV",
+  "version": "V5+eZb6F",
   "assets": [
     {
       "hash": "sha256-pE7ei3iXPohijzDdoWBIktjnnRGTvTZwiurIhWGJczk=",
@@ -90,8 +90,8 @@ self.assetsManifest = {
       "url": "_framework/Microsoft.JSInterop.WebAssembly.5ql0ra5mpq.wasm"
     },
     {
-      "hash": "sha256-6eKFhqE6fk6w3fTcWaFDRvx4APguWXVYWTNoIRjV0h0=",
-      "url": "_framework/MyWealth.Web.b7xofwrnt6.wasm"
+      "hash": "sha256-WMM3KDdlGAW+NWO0Ci16f7F5jpcX3QiJTYSRcR+7AHE=",
+      "url": "_framework/MyWealth.Web.g6otx7ahqa.wasm"
     },
     {
       "hash": "sha256-bUL22xPcTDXGgCAJmi59APb3Vn5OsBBoX0rPDSfHcTI=",
@@ -214,8 +214,8 @@ self.assetsManifest = {
       "url": "_framework/System.ObjectModel.wvktnn03vx.wasm"
     },
     {
-      "hash": "sha256-4L8tvIyhCbFSna0D5IE5AAF1R09pQt7Cgjm/Wexy00c=",
-      "url": "_framework/System.Private.CoreLib.wsxn1hbux3.wasm"
+      "hash": "sha256-0EuEtU5ko1gGW5nSkKPYEBqwl1SOx38YNjN5TAD/3jw=",
+      "url": "_framework/System.Private.CoreLib.w0je4ckmp9.wasm"
     },
     {
       "hash": "sha256-P1HFL953MciD/P0Z8Ame6wNTpPPlbqLiQ3XTBZ9OtTs=",
@@ -314,8 +314,8 @@ self.assetsManifest = {
       "url": "_framework/blazor.webassembly.w3qd1tpl0e.js"
     },
     {
-      "hash": "sha256-NDsJTIrNGSb4T1H2Cu8zsryq2XtJhXhfMsKp28iX2ZQ=",
-      "url": "_framework/dotnet.cc5jzo8xe7.js"
+      "hash": "sha256-cwPEV8+CPW0EmXsWVSS0kJhwz5nSBc8hJdugQoi3Lro=",
+      "url": "_framework/dotnet.f5f34gxfyi.js"
     },
     {
       "hash": "sha256-+vvNXlnYupd56gqsicJExgb4xJwtx0ZCcX8INu6rp9U=",
@@ -342,7 +342,7 @@ self.assetsManifest = {
       "url": "appsettings.json"
     },
     {
-      "hash": "sha256-WvWgYc0OS4VKedrm4A3ifxNjy1EZDMjHasmeU6c8vKw=",
+      "hash": "sha256-3uPiK/cTEVfWxtDzOm/UT3Sma2CpF4LBgMTC6WoQajw=",
       "url": "css/app.css"
     },
     {
@@ -358,7 +358,7 @@ self.assetsManifest = {
       "url": "icon-512.png"
     },
     {
-      "hash": "sha256-3IORdupeuC8MU7HM/gzCXwrPi+eZlEtCjMyXxjrNqoQ=",
+      "hash": "sha256-7Wf5OaDDDAZq+Vkd9+RoC2c2KwCz+1cqO2O0Qw72chE=",
       "url": "index.html"
     },
     {
